@@ -1,0 +1,15 @@
+$kind: http-request
+name: http://localhost/it304-3b-roxas-chad-harley/api/auth.php
+description: ""
+url: http://localhost/it304-3b-roxas-chad-harley/api/auth.php
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"admin\",\r
+
+    \    \"password\": \"Admin123!\"\r
+
+    }"
+order: 1000
