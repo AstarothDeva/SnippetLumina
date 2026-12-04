@@ -1017,3 +1017,14 @@ label {
 .report-snippet-link:hover {
   text-decoration: underline;
 }
+
+.creator-label {
+  color: #8996a8;
+  font-size: 0.85rem;
+  margin: 6px 0 10px;
+}
+
+.creator-label span {
+  color: #55c2e8;
+  font-weight: 700;
+}

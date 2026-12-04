@@ -1,20 +1,9 @@
-SET FOREIGN_KEY_CHECKS = 0;
-
-DROP TABLE IF EXISTS reports;
-DROP TABLE IF EXISTS snippet_tags;
-DROP TABLE IF EXISTS stars;
-DROP TABLE IF EXISTS snippets;
-DROP TABLE IF EXISTS tags;
-DROP TABLE IF EXISTS languages;
-DROP TABLE IF EXISTS users;
-
-SET FOREIGN_KEY_CHECKS = 1;
 -- phpMyAdmin SQL Dump
 -- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 04, 2026 at 11:23 AM
+-- Generation Time: Dec 04, 2026 at 04:08 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -119,7 +108,12 @@ INSERT INTO `snippets` (`snippet_id`, `user_id`, `language_id`, `title`, `code`,
 (22, 3, 2, 'Format currencies & Date', '// Format currency\nconst phpFormat = new Intl.NumberFormat(\"en-PH\", {\n  style: \"currency\",\n  currency: \"PHP\"\n}).format(1500.5); // \"₱1,500.50\"\n\n// Format date\nconst readableDate = new Intl.DateTimeFormat(\"en-US\", {\n  dateStyle: \"medium\"\n}).format(new Date()); // \"Dec 4, 2026\"\n', 'public', NULL, '2026-12-04 06:52:49'),
 (23, 3, 2, 'Fetch API', '// GET Request\nasync function getData(url) {\n  try {\n    const response = await fetch(url);\n    if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);\n    const data = await response.json();\n    console.log(data);\n  } catch (error) {\n    console.error(\"Fetch error:\", error);\n  }\n}\n\n// POST Request (Sending JSON)\nasync function postData(url, payload) {\n  const response = await fetch(url, {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify(payload)\n  });\n  return response.json();\n}\n', 'public', NULL, '2026-12-04 06:53:11'),
 (24, 3, 2, 'URL Query Parameter', 'const params = new URLSearchParams(window.location.search);\nconst page = params.get(\"page\"); // \"2\"\n', 'public', NULL, '2026-12-04 06:53:58'),
-(25, 2, 1, 'Paging test 1', 'This is a Test', 'private', NULL, '2026-12-04 06:54:50');
+(25, 2, 1, 'Paging test 1', 'This is a Test', 'private', NULL, '2026-12-04 06:54:50'),
+(27, 3, 5, 'Perfect Centering', '/* Option A: Flexbox */\n.flex-center {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n\n/* Option B: CSS Grid (Shortest) */\n.grid-center {\n  display: grid;\n  place-items: center;\n}\n', 'public', NULL, '2026-12-04 10:32:47'),
+(29, 4, 1, 'Simple Login Validation', 'if (empty($username) || empty($password)) {\n    echo \"Required fields\";\n}', 'public', NULL, '2026-12-04 15:04:33'),
+(30, 4, 2, 'Welcome Message', 'const username = \"member_three\";\nconsole.log(\"Welcome, \" + username);', 'public', NULL, '2026-12-04 15:05:23'),
+(31, 4, 3, 'Check Even or Odd', 'number = 10\nprint(\"Even\" if number % 2 == 0 else \"Odd\")', 'private', NULL, '2026-12-04 15:05:58'),
+(32, 4, 4, 'Get All Users', 'SELECT * FROM users;', 'public', NULL, '2026-12-04 15:06:28');
 
 -- --------------------------------------------------------
 
@@ -149,7 +143,12 @@ INSERT INTO `snippet_tags` (`snippet_id`, `tag_id`) VALUES
 (14, 4),
 (15, 4),
 (17, 2),
-(19, 1);
+(19, 1),
+(29, 3),
+(29, 4),
+(30, 4),
+(31, 4),
+(32, 1);
 
 -- --------------------------------------------------------
 
@@ -168,10 +167,13 @@ CREATE TABLE `stars` (
 --
 
 INSERT INTO `stars` (`star_id`, `user_id`, `snippet_id`) VALUES
+(16, 1, 15),
+(17, 1, 22),
 (8, 2, 11),
 (7, 2, 12),
 (13, 2, 15),
 (14, 2, 22),
+(15, 2, 27),
 (2, 3, 4),
 (11, 3, 15),
 (10, 3, 22);
@@ -195,6 +197,7 @@ INSERT INTO `tags` (`tag_id`, `name`) VALUES
 (2, 'authentication'),
 (4, 'beginner'),
 (1, 'database'),
+(6, 'intermediate'),
 (3, 'validation');
 
 -- --------------------------------------------------------
@@ -218,7 +221,8 @@ CREATE TABLE `users` (
 INSERT INTO `users` (`user_id`, `username`, `email`, `password`, `role`) VALUES
 (1, 'admin', 'admin@example.com', '$2y$10$WzHIdL5mGfzLD9QdOMuQtuxVoW35xON1uDl13bFe9mkgRHSVauafy', 'admin'),
 (2, 'member_one', 'member1@example.com', '$2y$10$Hxqmy/QczNjMjlmBwmYKduQHmtrAE7FOvoo0jS/dSwW6lDNTOeV.e', 'member'),
-(3, 'member_two', 'member2@example.com', '$2y$10$ioCjXdAE89C442zanX5hguIJQ2VDIJLqcFST.eYvMAZ6bdWALWfvq', 'member');
+(3, 'member_two', 'member2@example.com', '$2y$10$ioCjXdAE89C442zanX5hguIJQ2VDIJLqcFST.eYvMAZ6bdWALWfvq', 'member'),
+(4, 'member_three', 'member3@example.com', '$2y$10$pMj9XnD4kt0pekedhAUFTOkFF8lLcZY1ilSsuk4x4vPUsTkKWYbJG', 'member');
 
 --
 -- Indexes for dumped tables
@@ -298,25 +302,25 @@ ALTER TABLE `reports`
 -- AUTO_INCREMENT for table `snippets`
 --
 ALTER TABLE `snippets`
-  MODIFY `snippet_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=27;
+  MODIFY `snippet_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=33;
 
 --
 -- AUTO_INCREMENT for table `stars`
 --
 ALTER TABLE `stars`
-  MODIFY `star_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `star_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `tags`
 --
 ALTER TABLE `tags`
-  MODIFY `tag_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `tag_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- Constraints for dumped tables

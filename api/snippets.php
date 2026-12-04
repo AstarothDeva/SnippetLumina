@@ -33,6 +33,7 @@ if ($method === 'GET') {
         SELECT
             s.snippet_id,
             s.user_id,
+            u.username AS creator_username,
             s.language_id,
             s.title,
             s.code,
@@ -42,6 +43,7 @@ if ($method === 'GET') {
             COUNT(DISTINCT st.star_id) AS star_count,
             GROUP_CONCAT(DISTINCT t2.tag_id) AS tag_ids
         FROM snippets s
+        LEFT JOIN users u ON s.user_id = u.user_id
         LEFT JOIN stars st ON s.snippet_id = st.snippet_id
         LEFT JOIN snippet_tags st2 ON s.snippet_id = st2.snippet_id
         LEFT JOIN tags t2 ON st2.tag_id = t2.tag_id
@@ -66,7 +68,7 @@ if ($method === 'GET') {
     }
 
     $sql .= "
-        GROUP BY s.snippet_id
+        GROUP BY s.snippet_id, u.username
         ORDER BY $order
     ";
 

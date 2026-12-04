@@ -60,6 +60,9 @@ function SharedSnippetPage() {
         </div>
 
         <h2>{snippet.title}</h2>
+        <p className="creator-label">
+          Created by <span>{snippet.creator_username || "Unknown"}</span>
+        </p>
         <p className="muted">
           {snippet.visibility} · #{snippet.snippet_id}
         </p>
@@ -108,7 +111,11 @@ export default function App() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  async function loadDashboard(currentSort = sort, currentPage = page, currentView = activeView) {
+  async function loadDashboard(
+    currentSort = sort,
+    currentPage = page,
+    currentView = activeView,
+  ) {
     try {
       const [snippetData, languageData, tagData, starData] = await Promise.all([
         api.get(
@@ -948,6 +955,11 @@ export default function App() {
                       </div>
 
                       <h3>{snippet.title}</h3>
+
+                      <p className="creator-label">
+                        Created by{" "}
+                        <span>{snippet.creator_username || "Unknown"}</span>
+                      </p>
 
                       {snippet.tag_ids?.length > 0 && (
                         <div className="snippet-tags">
