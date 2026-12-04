@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/_db.php';
+require_once __DIR__ . '/db.php';
 
 function get_user(): ?array{
     if (session_status() === PHP_SESSION_NONE){

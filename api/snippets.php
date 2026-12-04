@@ -13,6 +13,7 @@ if ($method === 'GET') {
     // Search and pagination settings
     $tag = trim($_GET['tag'] ?? '');
     $sort = $_GET['sort'] ?? 'newest';
+    $view = $_GET['view'] ?? 'dashboard';
     $page = max(1, (int) ($_GET['page'] ?? 1));
     $limit = (int) ($_GET['limit'] ?? 20);
 
@@ -38,9 +39,12 @@ if ($method === 'GET') {
             s.visibility,
             s.share_token,
             s.created_at,
-            COUNT(DISTINCT st.star_id) AS star_count
+            COUNT(DISTINCT st.star_id) AS star_count,
+            GROUP_CONCAT(DISTINCT t2.tag_id) AS tag_ids
         FROM snippets s
         LEFT JOIN stars st ON s.snippet_id = st.snippet_id
+        LEFT JOIN snippet_tags st2 ON s.snippet_id = st2.snippet_id
+        LEFT JOIN tags t2 ON st2.tag_id = t2.tag_id
     ";
 
     $params = [];
@@ -73,12 +77,51 @@ if ($method === 'GET') {
 
     $visible_snippets = [];
 
-    foreach ($snippets as $snippet) {
+    $starred_ids = [];
 
-        if (can_view_snippet($user, $snippet, $token)) {
+    if ($user && $view === 'starred') {
+        $star_stmt = db()->prepare(
+            "SELECT snippet_id FROM stars WHERE user_id = ?"
+        );
+
+        $star_stmt->execute([$user['user_id']]);
+        $starred_ids = array_map('intval', $star_stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    foreach ($snippets as $snippet) {
+        $snippet['tag_ids'] = $snippet['tag_ids']
+        ? array_map('intval', explode(',', $snippet['tag_ids']))
+        : [];
+
+        $matches_view = true;
+
+    if ($view === 'mine') {
+        $matches_view = $user &&
+            (int) $snippet['user_id'] === (int) $user['user_id'];
+    }
+
+    if ($view === 'public') {
+        $matches_view = $snippet['visibility'] === 'public';
+    }
+
+    if ($view === 'starred') {
+        $matches_view = in_array(
+            (int) $snippet['snippet_id'],
+            $starred_ids,
+            true
+        );
+    }
+
+    if ($matches_view && can_view_snippet($user, $snippet, $token)) {
+
+        // Only the owner or admin can retrieve the sharing token
+        if (!$user || !can_manage_snippet($user, $snippet)) {
             unset($snippet['share_token']);
-            $visible_snippets[] = $snippet;
         }
+
+        $visible_snippets[] = $snippet;
+    }
+
     }
 
     // Pagination after visibility filtering
@@ -159,9 +202,27 @@ if ($method === 'POST') {
         $share_token
     ]);
 
+    $snippet_id = (int) db()->lastInsertId();
+
+    // Save selected tags
+    $tag_ids = $data['tag_ids'] ?? [];
+
+    if (is_array($tag_ids)) {
+        $tag_stmt = db()->prepare(
+            "INSERT INTO snippet_tags (snippet_id, tag_id)
+            VALUES (?, ?)"
+        );
+
+        foreach (array_unique(array_map('intval', $tag_ids)) as $tag_id) {
+            if ($tag_id > 0) {
+                $tag_stmt->execute([$snippet_id, $tag_id]);
+            }
+        }
+    }
+
     json_out([
         'message' => 'Snippet created successfully',
-        'snippet_id' => (int) db()->lastInsertId(),
+        'snippet_id' => $snippet_id,
         'share_token' => $share_token
     ], 201);
 }
@@ -246,6 +307,28 @@ if ($method === 'PUT') {
         $snippet_id
     ]);
 
+    // Remove old tags
+    $delete_tags = db()->prepare(
+        "DELETE FROM snippet_tags WHERE snippet_id = ?"
+    );
+    $delete_tags->execute([$snippet_id]);
+
+    // Save updated tags
+    $tag_ids = $data['tag_ids'] ?? [];
+
+    if (is_array($tag_ids)) {
+        $tag_stmt = db()->prepare(
+            "INSERT INTO snippet_tags (snippet_id, tag_id)
+            VALUES (?, ?)"
+        );
+
+        foreach (array_unique(array_map('intval', $tag_ids)) as $tag_id) {
+            if ($tag_id > 0) {
+                $tag_stmt->execute([$snippet_id, $tag_id]);
+            }
+        }
+    }
+
     json_out([
         'message' => 'Snippet updated successfully',
         'snippet_id' => $snippet_id,
@@ -274,7 +357,13 @@ if ($method === 'DELETE') {
         json_out(['error' => 'Snippet not found'], 404);
     }
 
-    if (!can_manage_snippet($user, $snippet)) {
+    $is_owner = (int) $user['user_id'] === (int) $snippet['user_id'];
+
+    $is_admin_public = 
+        $user['role'] === 'admin' &&
+        $snippet['visibility'] === 'public';
+
+    if (!$is_owner && !$is_admin_public) {
         json_out([
             'error' => 'You cannot delete this snippet'
         ], 403);

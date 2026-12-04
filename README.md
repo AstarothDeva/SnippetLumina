@@ -8,16 +8,19 @@ IT students often reuse the same code in different projects, such as database co
 ### Roles   
 | Role | What they can do |
 | --- | --- |
-| Member | Create an account, save their own code snippets, edit or delete them, organize them using languages and tags, and share them with others. |
+| Member | Log in and manage their own snippets, save their own code snippets, edit or delete them, organize them using languages and tags, and share them with others. |
 | Admin | Manage the available programming languages and tags, and remove public snippets that have been reported. |
 
 ### Resources (my database tables)
 | Resource | Fields |
 | --- | --- |
-| Snippets | snippet_id, user_id, language_id, title, code, visibility, created_at |
+| Users | user_id, username, password, role |
+| Snippets | snippet_id, user_id, language_id, title, code, visibility,share_token, created_at |
 | Languages | language_id, name|
 | Tags | tag_id, name |
+| Snippet_Tags | Connects snippets and tags |
 | Stars |star_id, user_id, snippet_id|
+| Reports | report_id, user_id, snippet_id, reason, status, created_at |
 
 ### Key feature
 Members can choose whether their code snippets are private, shared through a link, or public. Other members can search public snippets by tag and sort them by the number of stars. PHP must check these rules to make sure users cannot access private snippets or give multiple stars to the same snippet.

@@ -7,20 +7,24 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 switch ($method) {
 
+    
     case 'GET':
 
         $stmt = db()->query(
             "SELECT language_id, name
-             FROM languages
-             ORDER BY name ASC"
+            FROM languages
+            ORDER BY name ASC"
         );
 
+        $languages = $stmt->fetchAll();
+
         json_out([
-            'count' => $stmt->rowCount(),
-            'languages' => $stmt->fetchAll()
+            'count' => count($languages),
+            'languages' => $languages
         ]);
 
         break;
+
 
     case 'POST':
 

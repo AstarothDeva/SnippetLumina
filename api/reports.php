@@ -15,11 +15,13 @@ switch ($method) {
 
             $stmt = db()->query(
                 "SELECT r.report_id, r.user_id, u.username,
-                        r.snippet_id, s.title, r.reason, r.status
-                 FROM reports r
-                 JOIN users u ON r.user_id = u.user_id
-                 JOIN snippets s ON r.snippet_id = s.snippet_id
-                 ORDER BY r.report_id DESC"
+                        r.snippet_id, s.title, s.code, s.visibility,
+                        l.name AS language, r.reason, r.status
+                FROM reports r
+                JOIN users u ON r.user_id = u.user_id
+                JOIN snippets s ON r.snippet_id = s.snippet_id
+                LEFT JOIN languages l ON s.language_id = l.language_id
+                ORDER BY r.report_id DESC"
             );
 
         } else {
