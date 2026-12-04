@@ -516,6 +516,10 @@ export default function App() {
               <p>Username: member_two</p>
               <p>Password: Member456!</p>
             </div>
+            <div className="demo-account">
+              <p>Username: member_three</p>
+              <p>Password: Member789!</p>
+            </div>
           </div>
         </section>
       </main>
