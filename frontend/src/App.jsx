@@ -93,6 +93,7 @@ export default function App() {
   const [editingLanguage, setEditingLanguage] = useState(null);
   const [search, setSearch] = useState("");
   const [selectedTag, setSelectedTag] = useState("");
+  const [selectedLanguage, setSelectedLanguage] = useState("");
   const [sort, setSort] = useState("newest");
   const [saving, setSaving] = useState(false);
   const [reports, setReports] = useState([]);
@@ -115,11 +116,13 @@ export default function App() {
     currentSort = sort,
     currentPage = page,
     currentView = activeView,
+    currentLanguage = selectedLanguage,
+    currentTag = selectedTag,
   ) {
     try {
       const [snippetData, languageData, tagData, starData] = await Promise.all([
         api.get(
-          `snippets.php?sort=${currentSort}&page=${currentPage}&limit=20&view=${currentView}`,
+          `snippets.php?sort=${currentSort}&page=${currentPage}&limit=20&view=${currentView}&language=${encodeURIComponent(currentLanguage)}&tag=${encodeURIComponent(currentTag)}`,
         ),
         api.get("languages.php"),
         api.get("tags.php"),
@@ -910,8 +913,30 @@ export default function App() {
               />
 
               <select
+                value={selectedLanguage}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSelectedLanguage(value);
+                  setPage(1);
+                  loadDashboard(sort, 1, activeView, value);
+                }}
+              >
+                <option value="">All Languages</option>
+                {languages.map((language) => (
+                  <option key={language.language_id} value={language.name}>
+                    {language.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
                 value={selectedTag}
-                onChange={(e) => setSelectedTag(e.target.value)}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setSelectedTag(value);
+                  setPage(1);
+                  loadDashboard(sort, 1, activeView, selectedLanguage, value);
+                }}
               >
                 <option value="">All Tags</option>
                 {tags.map((tag) => (
