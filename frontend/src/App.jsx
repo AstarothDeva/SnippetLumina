@@ -958,10 +958,17 @@ export default function App() {
           activeView !== "reports" && (
             <>
               <div className="library-heading">
-                <h2>Your Accessible Snippets</h2>
+                <h2>
+                  {activeView === "mine"
+                    ? "Your Snippets"
+                    : activeView === "public"
+                      ? "Explore Public Snippets"
+                      : activeView === "starred"
+                        ? "Your Favorite Snippets"
+                        : "All Accessible Snippets"}
+                </h2>
                 <span>{filteredSnippets.length} snippets</span>
               </div>
-
               {filteredSnippets.length === 0 ? (
                 <div className="empty-state">
                   <h3>No snippets found</h3>

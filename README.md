@@ -15,7 +15,7 @@ IT students often reuse the same code in different projects, such as database co
 | Resource | Fields |
 | --- | --- |
 | Users | user_id, username, password, role |
-| Snippets | snippet_id, user_id, language_id, title, code, visibility,share_token, created_at |
+| Snippets | snippet_id, user_id, language_id, title, code, visibility, share_token, created_at |
 | Languages | language_id, name|
 | Tags | tag_id, name |
 | Snippet_Tags | Connects snippets and tags |
